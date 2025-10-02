@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <title>Juego de Animalitos - Tutorial y Niveles</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+        /* Variables de color para un estilo más vibrante y amigable */
+        :root{
+            --fondo1: #fceff3;
+            --fondo2: #e8f7f9;
+            --primario: #f48fb1;
+            --texto: #3e2c2a;
+            --boton: #d1c4e9;
+            --ok: #2e7d32;
+            --error: #c62828;
+            --comida-scroll: #ff7043;
+        }
+        body {
+            font-family: "Comic Sans MS", Arial, sans-serif;
+            background: linear-gradient(to bottom, var(--fondo1), var(--fondo2));
+            text-align: center;
+            padding: 10px;
+            color: var(--texto);
+            -webkit-font-smoothing: antialiased;
+            overflow-y: hidden; 
+        }
+        h1 {
+            color: var(--primario);
+            text-shadow: 1px 1px #f8bbd0;
+            margin-bottom: 4px;
+            font-size: 24px;
+        }
+        h2 {
+            font-size: 20px;
+            margin: 6px 0;
+        }
+        #menu button, #juego button, #scrollJuegoContenedor button, #tutorial button {
+            font-size: 18px;
+            margin: 6px;
+            padding: 8px 16px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            background: var(--boton);
+            color: var(--texto);
+            transition: transform .12s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        #menu button:hover, #juego button:hover, #scrollJuegoContenedor button:hover, #tutorial button:hover {
+            transform: scale(1.03);
+        }
+        #instruccion {
+            font-size: 18px;
+            margin: 6px;
+            color:#6b4b5a;
+            font-weight:700;
+            min-height: 20px;
+        }
+        #letra {
+            font-size: 70px;
+            font-weight: bold;
+            color: #ffb74d;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            margin: 8px 0;
+            min-height: 80px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+        }
+        #animalito {
+            width: 140px;
+            transition: transform .3s;
+            margin: 6px 0;
+            display:inline-block;
+        }
+        #animalEmoji {
+            font-size: 60px;
+            display: none; /* Se muestra solo si la imagen falla */
+            margin: 6px 0;
+        }
+        #mensaje {
+            font-size: 18px;
+            margin: 4px;
+            min-height: 24px;
+        }
+        #puntaje {
+            font-size: 18px;
+            margin-top: 4px;
+            color:var(--ok);
+        }
+        .celebracion {
+            font-size: 24px;
+            color: var(--comida-scroll);
+            animation: saltar .6s infinite alternate;
+        }
+        @keyframes saltar {
+            from { transform: translateY(0); }
+            to { transform: translateY(-8px); }
+        }
+        .opciones {
+            margin-top: 10px;
+            display:flex;
+            justify-content:center;
+            flex-wrap:wrap;
+            gap: 8px;
+        }
+        .opcion {
+            font-size: 24px;
+            padding: 8px 14px;
+            border-radius: 12px;
+            background: #fff1f6;
+            border: 2px solid #ffcfde;
+            cursor: pointer;
+            min-width: 60px;
+            font-weight:700;
+        }
+        .opcion:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+        }
+        #volverMenuBtn {
+            background: #ffe082;
+            margin-top: 8px;
+        }
+        
+        /* --- ESTILOS MEJORADOS PARA EL TUTORIAL --- */
+        #tutorial {
+            padding: 15px;
+            margin: 10px auto;
+            max-width: 500px;
+            border: 3px solid var(--primario);
+            border-radius: 15px;
+            background-color: #fff8fb;
+            display: none;
+        }
+        #tutorial h3 {
+            color: var(--texto);
+            font-size: 22px;
+            margin-top: 4px;
+        }
+        .tutorial-paso {
+            font-size: 18px;
+            margin: 10px 0;
+            text-align: left;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .tutorial-paso strong {
+            color: var(--primario);
+        }
+        .tutorial-icono {
+            font-size: 40px;
+            line-height: 1;
+            flex-shrink: 0;
+            width: 40px;
+            text-align: center;
+        }
+        .tutorial-texto {
+            flex-grow: 1; 
+            padding-top: 5px;
+        }
+        /* --- FIN ESTILOS MEJORADOS --- */
+
+        /* ESTILOS PARA EL JUEGO DE SCROLL (NIVEL 3) */
+        #scrollJuegoContenedor {
+            display: none;
+        }
+        #scrollJuego {
+            position: relative;
+            width: 90%;
+            max-width: 400px;
+            height: 200px;
+            margin: 10px auto;
+            border: 3px dashed var(--primario);
+            background-color: #ffffff99;
+            border-radius: 12px;
+            overflow: hidden;
+            touch-action: none; 
+        }
+        #animalScroll {
+            position: absolute;
+            left: 50%;
+            bottom: 10px;
+            transform: translateX(-50%);
+            font-size: 50px;
+            transition: left 0.1s ease;
+            z-index: 5;
+        }
+        .scrollComida {
+            position: absolute;
+            top: -30px; 
+            font-size: 30px;
+            z-index: 4;
+        }
+        #scrollInstruccion {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--comida-scroll);
+            text-align: center;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 8px;
+            pointer-events: none;
+            width: 90%;
+            z-index: 10;
+        }
+        
+        /* Ajustes responsivos */
+        @media (max-width:480px){
+            body { padding: 5px; }
+            h1 { font-size: 20px; }
+            #letra { font-size: 50px; min-height: 60px; margin: 4px 0; }
+            #animalito { width: 100px; margin: 4px 0; }
+            .opcion { font-size: 20px; padding: 6px 12px; min-width: 50px; }
+            #menu button, #juego button, #scrollJuegoContenedor button, #tutorial button { font-size: 16px; padding: 6px 12px; margin: 4px; }
+            #instruccion, #mensaje, #puntaje { font-size: 16px; margin: 4px; }
+            #scrollJuego { height: 160px; max-width: 300px; }
+            #animalScroll { font-size: 40px; }
+            .tutorial-icono { font-size: 30px; width: 30px; }
+        }
+    </style>
+</head>
+<body>
+    <h1>🌸 Juego de Animalitos - 3 Niveles 🌸</h1>
+
+    <div id="menu">
+        <h2>Elige tu animalito favorito 🐾</h2>
+        <button onclick="seleccionarAnimal('gato')">🐱 Gatito</button>
+        <button onclick="seleccionarAnimal('perro')">🐶 Perrito</button>
+        <button onclick="seleccionarAnimal('conejo')">🐰 Conejito</button>
+        <button onclick="seleccionarAnimal('pajaro')">🦜 Pajarito</button>
+    </div>
+    
+    <div id="tutorial">
+        <h2 id="tutorialTitulo"></h2>
+        <p id="tutorialMensaje" style="font-size: 18px; margin: 10px 0;"></p>
+        
+        <div id="tutorialContenido">
+        </div>
+
+        <button onclick="comenzarNivel()">¡Entendido, Empezar Juego!</button>
+        <button onclick="volverMenu()" style="background: #ffe082;">🔙 Volver al menú</button>
+    </div>
+
+    <div id="juego">
+        <h2 id="tituloAnimal"></h2>
+        <p id="instruccion">Nivel en pausa.</p>
+
+        <div id="modos" style="margin-bottom: 8px;">
+            <button id="btnNivel1" onclick="mostrarTutorial('click')">Nivel 1: Clic (5 Ejercicios)</button>
+            <button id="btnNivel2" onclick="mostrarTutorial('teclado')" style="display:none;">Nivel 2: Teclado (5 Ejercicios)</button>
+            <button id="btnNivel3" onclick="mostrarTutorial('scroll')" style="display:none;">Nivel 3: Rueda/Scroll (10 Ejercicios)</button>
+        </div>
+
+        <div id="letra">?</div>
+        <img id="animalito" src="" alt="Animalito" onerror="this.style.display='none'; document.getElementById('animalEmoji').style.display='block';" />
+        <div id="animalEmoji" aria-hidden="true"></div>
+        <div id="mensaje" aria-live="polite"></div>
+        <div id="puntaje"></div>
+        <div class="opciones" id="opciones"></div>
+        <div id="contenedorTeclado" style="display:none; margin-top: 10px;">
+            <input type="text" id="respuestaTeclado" maxlength="1" style="padding: 10px; font-size: 20px; border-radius: 8px; border: 2px solid var(--primario);" onkeyup="verificarTeclado(event)">
+        </div>
+
+        <button id="volverMenuBtn" onclick="volverMenu()">🔙 Volver al menú</button>
+    </div>
+
+    <div id="scrollJuegoContenedor">
+        <h2>🌟 ¡NIVEL 3: Destreza del Ratón (Scroll)! 🌟</h2>
+        <p id="scrollInstruccionPrincipal"></p>
+        <div id="scrollJuego">
+            <div id="animalScroll"></div>
+            <div id="scrollInstruccion">¡Rueda el ratón (scroll) para mover al animal!</div>
+        </div>
+        <p id="scrollPuntaje" style="font-size: 18px; margin-top: 4px; color:var(--ok);"></p>
+        <p id="scrollMensaje" style="min-height: 24px;"></p>
+        <button onclick="volverMenu()">🔙 Volver al menú</button>
+    </div>
+
+    <audio id="sonidoCorrecto" src="https://www.soundjay.com/buttons/sounds/button-4.mp3" preload="auto"></audio>
+    <audio id="sonidoError" src="https://www.soundjay.com/buttons/sounds/button-10.mp3" preload="auto"></audio>
+    <audio id="sonidoAplauso" src="https://www.soundjay.com/human/sounds/applause-01.mp3" preload="auto"></audio>
+
+    <script>
+        const letras = ["A", "B", "C", "D", "E", "G", "P", "S", "T", "L"]; // Letras para la práctica
+        const objetivo = 5; // Ejercicios por nivel 1 y 2
+        const objetivoScroll = 10; // Ejercicios para Nivel 3
+        let puntaje = 0;
+        let letraActual = "";
+        let animalSeleccionado = null;
+        let modoJuego = null; // 'click', 'teclado', 'scroll'
+        let juegoActivo = false;
+        
+        // Colores y variables para la UI
+        const OK_COLOR = "#2e7d32";
+        const ERROR_COLOR = "#c62828";
+        const SCROLL_COLOR = "#ff7043";
+
+        const animales = {
+            gato: { titulo: "🐱 ¡Ayuda al gatito a recoger huellitas! 🐾", imagen: "url_gato.png", emoji: "😺", item: "Huellitas", mensaje: "¡Correcto! El gatito consiguió una huellita 🐾", comidaScroll: "🐟" },
+            perro: { titulo: "🐶 ¡Ayuda al perrito a recoger huesitos! 🦴", imagen: "url_perro.png", emoji: "🐕", item: "Huesitos", mensaje: "¡Correcto! El perrito consiguió un huesito 🦴", comidaScroll: "🍗" },
+            conejo: { titulo: "🐰 ¡Ayuda al conejito a recoger zanahorias! 🥕", imagen: "url_conejo.png", emoji: "🐇", item: "Zanahorias", mensaje: "¡Correcto! El conejito consiguió una zanahoria 🥕", comidaScroll: "🍎" },
+            pajaro: { titulo: "🦜 ¡Ayuda al pajarito a recoger semillas! 🌱", imagen: "url_pajaro.png", emoji: "🐦", item: "Semillas", mensaje: "¡Correcto! El pajarito consiguió una semilla 🌱", comidaScroll: "🐛" }
+        };
+
+        // --- FUNCIONES DE AUDIO ---
+        function reproducirSonido(tipo) {
+            const sonido = document.getElementById(`sonido${tipo}`);
+            if (sonido) {
+                sonido.currentTime = 0; // Reinicia el audio para que se pueda reproducir rápidamente
+                sonido.play().catch(e => console.log("Error al reproducir sonido:", e));
+            }
+        }
+
+        // --- FUNCIONES DE NAVEGACIÓN Y TUTORIAL ---
+        
+        const tutoriales = {
+            click: {
+                titulo: "NIVEL 1: PRÁCTICA DE CLIC (RATÓN)",
+                mensaje: "En este nivel usarás el botón izquierdo del ratón para seleccionar la respuesta correcta.",
+                contenido: `
+                    <div class="tutorial-paso">
+                        <div class="tutorial-icono">🖱️</div>
+                        <div class="tutorial-texto">Para seleccionar, debe presionar el botón de la <strong>izquierda</strong> del ratón.</div>
+                    </div>
+                    <div class="tutorial-paso">
+                        <div class="tutorial-icono">👆</div>
+                        <div class="tutorial-texto">Mueva el ratón hasta que la flecha quede sobre la letra, y luego haga <strong>UN SOLO CLIC</strong>.</div>
+                    </div>
+                `
+            },
+            teclado: {
+                titulo: "NIVEL 2: PRÁCTICA DE ESCRITURA (TECLADO)",
+                mensaje: "En este nivel usarás el teclado para escribir la letra que se pide. ¡Concentración!",
+                contenido: `
+                    <div class="tutorial-paso">
+                        <div class="tutorial-icono">⌨️</div>
+                        <div class="tutorial-texto">Debe presionar la tecla de la letra que aparece en pantalla.</div>
+                    </div>
+                    <div class="tutorial-paso">
+                        <div class="tutorial-icono">⇧</div>
+                        <div class="tutorial-texto">Para escribir una <strong>MAYÚSCULA</strong> (como 'A'), debe mantener presionada la tecla <strong>SHIFT</strong> (o Bloq Mayús) mientras presiona la letra.</div>
+                    </div>
+                `
+            },
+            scroll: {
+                titulo: "NIVEL 3: PRÁCTICA DE RUEDA (SCROLL)",
+                mensaje: "Este es el desafío final: usa la rueda del ratón (scroll) para mover al animal y atrapar la comida.",
+                contenido: `
+                    <div class="tutorial-paso">
+                        <div class="tutorial-icono">🔄</div>
+                        <div class="tutorial-texto">Busque la <strong>rueda</strong> que está en el centro de su ratón.</div>
+                    </div>
+                    <div class="tutorial-paso">
+                        <div class="tutorial-icono">👉</div>
+                        <div class="tutorial-texto">Deslice la rueda <strong>hacia arriba o hacia abajo</strong> rápidamente para mover a su animalito de un lado a otro y atrapar la letra.</div>
+                    </div>
+                `
+            }
+        };
+
+        let nivelAIniciar = null; 
+
+        function mostrarTutorial(modo){
+            // Reiniciar la UI de los niveles 1 y 2
+            resetJuegoUI();
+
+            // Ocultar pantallas de juego y mostrar tutorial
+            document.getElementById("juego").style.display = 'none';
+            document.getElementById("scrollJuegoContenedor").style.display = 'none';
+            
+            const data = tutoriales[modo];
+            nivelAIniciar = modo; 
+
+            document.getElementById("tutorialTitulo").textContent = data.titulo;
+            document.getElementById("tutorialMensaje").textContent = data.mensaje;
+            document.getElementById("tutorialContenido").innerHTML = data.contenido;
+            document.getElementById("tutorial").style.display = 'block';
+        }
+
+        function comenzarNivel() {
+            document.getElementById("tutorial").style.display = 'none';
+            
+            if (nivelAIniciar === 'scroll') {
+                iniciarNivel3();
+            } else {
+                document.getElementById("juego").style.display = 'block';
+                iniciarJuego(nivelAIniciar);
+            }
+        }
+        
+        function seleccionarAnimal(tipo){
+            animalSeleccionado = animales[tipo];
+            document.getElementById("menu").style.display = "none";
+            document.getElementById("juego").style.display = "block";
+
+            // Configuración del animal
+            document.getElementById("tituloAnimal").textContent = animalSeleccionado.titulo;
+            document.getElementById("animalito").src = animalSeleccionado.imagen;
+            document.getElementById("animalEmoji").textContent = animalSeleccionado.emoji;
+            document.getElementById("animalEmoji").style.display = 'block'; // Mostrar emoji por defecto
+            document.getElementById("animalito").onerror = function() {
+                this.style.display='none';
+                document.getElementById('animalEmoji').style.display='block';
+            };
+            document.getElementById("animalito").style.display = 'block';
+
+            // Mostrar botones de nivel
+            document.getElementById("modos").style.display = 'block';
+            document.getElementById("btnNivel1").style.display = 'inline-block';
+            document.getElementById("btnNivel2").style.display = 'none';
+            document.getElementById("btnNivel3").style.display = 'none';
+            document.getElementById("instruccion").textContent = "¡Bienvenido! Elija Nivel 1 para comenzar.";
+            
+            resetJuegoUI();
+        }
+
+        function volverMenu(){
+            juegoActivo = false;
+            // Limpieza de intervalos y eventos de Nivel 3
+            clearInterval(colisionIntervalo);
+            clearInterval(comidaCaidaIntervalo);
+            document.removeEventListener('keydown', manejarTeclasScroll); // Remover listener global si existe
+            document.removeEventListener('wheel', moverAnimal);
+            document.getElementById("scrollJuego").removeEventListener('wheel', empezarScroll); 
+            
+            // Ocultar todas las pantallas
+            document.getElementById("juego").style.display = "none";
+            document.getElementById("scrollJuegoContenedor").style.display = "none";
+            document.getElementById("tutorial").style.display = "none";
+            document.getElementById("menu").style.display = "block";
+            
+            resetJuegoUI();
+        }
+
+        function resetJuegoUI(){
+            document.getElementById("mensaje").textContent = "";
+            document.getElementById("puntaje").textContent = "";
+            document.getElementById("letra").textContent = "?";
+            document.getElementById("letra").classList.remove("celebracion");
+            document.getElementById("opciones").innerHTML = "";
+            document.getElementById("opciones").style.display = 'none';
+            document.getElementById("contenedorTeclado").style.display = 'none';
+            document.getElementById("respuestaTeclado").value = "";
+        }
+
+        // --- LÓGICA DE NIVELES 1 Y 2 (Clic y Teclado) ---
+        
+        function iniciarJuego(modo){
+            if(!animalSeleccionado){ alert("Primero elige un animalito en el menú."); return; }
+            modoJuego = modo;
+            puntaje = 0;
+            juegoActivo = true;
+            document.getElementById("puntaje").textContent = `${animalSeleccionado.item}: 0 / ${objetivo}`;
+            document.getElementById("animalito").style.transform = "translateY(0)";
+            document.getElementById("letra").classList.remove("celebracion");
+            document.getElementById("mensaje").textContent = "";
+            
+            document.getElementById("modos").style.display = 'none';
+            
+            // Configurar UI para el modo
+            document.getElementById("opciones").style.display = (modo === 'click') ? 'flex' : 'none';
+            document.getElementById("contenedorTeclado").style.display = (modo === 'teclado') ? 'block' : 'none';
+            if (modo === 'teclado') {
+                // Captura de teclado solo activa si estamos en Nivel 2
+                document.getElementById('respuestaTeclado').focus();
+            }
+
+            nuevaLetra();
+        }
+
+        function nuevaLetra(){
+            const base = letras[Math.floor(Math.random()*letras.length)];
+            const modoMayuscula = Math.random() < 0.5;
+            letraActual = modoMayuscula ? base.toUpperCase() : base.toLowerCase();
+            document.getElementById("letra").textContent = letraActual;
+            document.getElementById("mensaje").textContent = ""; // Limpiar mensaje anterior
+            document.getElementById("respuestaTeclado").value = "";
+            document.getElementById("respuestaTeclado").style.backgroundColor = 'white';
+
+            if (modoJuego === 'click') {
+                document.getElementById("instruccion").textContent = `NIVEL 1: Mueva el ratón y haga CLIC en la letra ${modoMayuscula ? "MAYÚSCULA" : "minúscula"} que se muestra.`;
+                crearOpcionesBoton();
+            } else { // modoJuego === 'teclado'
+                document.getElementById("instruccion").textContent = `NIVEL 2: Use el TECLADO y escriba la letra ${modoMayuscula ? "MAYÚSCULA" : "minúscula"} que se muestra.`;
+                document.getElementById('respuestaTeclado').focus(); // Reenfocar el input para empezar a escribir
+            }
+        }
+        
+        function crearOpcionesBoton(){
+            const opcionesDiv = document.getElementById("opciones");
+            opcionesDiv.innerHTML = "";
+            const opciones = [letraActual];
+
+            // Generar 2 opciones incorrectas (la base de la letra o la mayúscula/minúscula opuesta de otra letra)
+            while(opciones.length < 3){
+                const baseRandom = letras[Math.floor(Math.random()*letras.length)];
+                let letraRandom;
+                if(baseRandom.toLowerCase() === letraActual.toLowerCase()){ // Si es la misma letra base
+                    letraRandom = (baseRandom.toUpperCase() === letraActual) ? baseRandom.toLowerCase() : baseRandom.toUpperCase(); // Usar la mayúscula/minúscula opuesta
+                } else { // Si es una letra diferente
+                    letraRandom = (Math.random() < 0.5) ? baseRandom.toUpperCase() : baseRandom.toLowerCase();
+                }
+                
+                // Asegurar que no esté ya en las opciones y que no sea la letra actual
+                if(!opciones.includes(letraRandom) && letraRandom !== letraActual) {
+                    opciones.push(letraRandom);
+                }
+            }
+
+            opciones.sort(() => Math.random() - 0.5);
+            opciones.forEach(l => {
+                const btn = document.createElement("button");
+                btn.className = "opcion";
+                btn.textContent = l;
+                btn.onclick = () => verificarRespuesta(l);
+                opcionesDiv.appendChild(btn);
+            });
+        }
+
+        function verificarRespuesta(letra) {
+            if(!juegoActivo || letraActual === "?") return;
+
+            if (letra === letraActual) {
+                // ¡Correcto!
+                reproducirSonido('Correcto');
+                puntaje++;
+                document.getElementById("mensaje").textContent = animalSeleccionado.mensaje;
+                document.getElementById("mensaje").style.color = OK_COLOR;
+                document.getElementById("puntaje").textContent = `${animalSeleccionado.item}: ${puntaje} / ${objetivo}`;
+                
+                // Animación de celebración
+                document.getElementById("animalito").style.transform = "translateY(-10px) rotate(2deg)";
+                setTimeout(() => document.getElementById("animalito").style.transform = "translateY(0) rotate(0)", 200);
+
+                if (puntaje >= objetivo) {
+                    finalizarNivel(modoJuego);
+                } else {
+                    setTimeout(nuevaLetra, 500); // Siguiente letra después de un breve momento
+                }
+            } else {
+                // Incorrecto
+                reproducirSonido('Error');
+                document.getElementById("mensaje").textContent = "¡Oh no! Intenta de nuevo. ❌";
+                document.getElementById("mensaje").style.color = ERROR_COLOR;
+                // Pequeña vibración o movimiento de error
+                document.getElementById("animalito").style.transform = "translateX(-5px) scale(0.9)";
+                setTimeout(() => document.getElementById("animalito").style.transform = "translateX(5px) scale(0.9)", 100);
+                setTimeout(() => document.getElementById("animalito").style.transform = "translateX(0) scale(1)", 200);
+            }
+        }
+
+        function verificarTeclado(event){
+            if (!juegoActivo || letraActual === "?" || event.key === "Enter") return;
+
+            const respuesta = document.getElementById("respuestaTeclado");
+
+            // Permite solo una letra y su verificación
+            if(respuesta.value.length === 1) {
+                const letra = respuesta.value;
+                if (letra === letraActual) {
+                    // Correcto
+                    verificarRespuesta(letra);
+                    respuesta.style.backgroundColor = 'lightgreen';
+                } else {
+                    // Incorrecto
+                    document.getElementById("mensaje").textContent = "Letra incorrecta. Vuelve a intentar. ❌";
+                    document.getElementById("mensaje").style.color = ERROR_COLOR;
+                    respuesta.style.backgroundColor = '#ffdddd';
+                    reproducirSonido('Error');
+                }
+            }
+        }
+
+        function finalizarNivel(modo) {
+            juegoActivo = false;
+            reproducirSonido('Aplauso');
+            document.getElementById("letra").textContent = "¡NIVEL SUPERADO! 🎉";
+            document.getElementById("letra").classList.add("celebracion");
+            document.getElementById("mensaje").textContent = `¡Felicidades! Completaste el Nivel ${modo === 'click' ? 1 : 2} con ${puntaje} de ${objetivo} ${animalSeleccionado.item}.`;
+            document.getElementById("opciones").innerHTML = "";
+            document.getElementById("contenedorTeclado").style.display = 'none';
+
+            // Mostrar botón para el siguiente nivel
+            document.getElementById("modos").style.display = 'block';
+            if (modo === 'click') {
+                document.getElementById("btnNivel2").style.display = 'inline-block';
+                document.getElementById("btnNivel1").style.display = 'none'; // Ocultar el anterior
+            } else if (modo === 'teclado') {
+                document.getElementById("btnNivel3").style.display = 'inline-block';
+                document.getElementById("btnNivel2").style.display = 'none'; // Ocultar el anterior
+            }
+        }
+
+
+        // --- LÓGICA DE NIVEL 3 (Scroll) ---
+
+        let comidaCaidaIntervalo;
+        let colisionIntervalo;
+        let scrollActivo = false;
+        let animalXPos = 0;
+        let scrollPuntaje = 0;
+        let comidaElement;
+        const scrollArea = 400; // Ancho máximo del juego de scroll
+
+        function iniciarNivel3() {
+            // Limpieza de niveles 1 y 2
+            document.getElementById("juego").style.display = 'none';
+            document.getElementById("scrollJuegoContenedor").style.display = 'block';
+            
+            // Inicializar variables del Nivel 3
+            scrollPuntaje = 0;
+            scrollActivo = true;
+            juegoActivo = true; // Mantener la variable general en true
+            document.getElementById("scrollPuntaje").textContent = `${animalSeleccionado.item} Atrapados: 0 / ${objetivoScroll}`;
+            document.getElementById("scrollMensaje").textContent = "";
+            document.getElementById("scrollInstruccionPrincipal").textContent = `Ayuda a tu ${animalSeleccionado.emoji} a atrapar ${objetivoScroll} ${animalSeleccionado.item} ${animalSeleccionado.comidaScroll} usando la rueda del ratón.`;
+            
+            // Mostrar animal
+            const animalScroll = document.getElementById("animalScroll");
+            animalScroll.textContent = animalSeleccionado.emoji;
+            animalScroll.style.left = '50%';
+            animalXPos = document.getElementById("scrollJuego").offsetWidth / 2; // Posición inicial
+            
+            // Mostrar instrucción de scroll y removerla al primer movimiento
+            document.getElementById("scrollInstruccion").style.display = 'block';
+            document.getElementById("scrollJuego").addEventListener('wheel', empezarScroll, { once: true });
+            
+            // Iniciar la caída
+            comidaCaidaIntervalo = setInterval(generarComidaCaida, 1500); // Generar nueva comida cada 1.5 segundos
+            colisionIntervalo = setInterval(chequearColision, 50); // Chequear colisión frecuentemente
+            
+            // Agregar listeners de movimiento para teclado y scroll (una vez que empieza)
+            document.addEventListener('keydown', manejarTeclasScroll); // Para flechas
+        }
+
+        function empezarScroll(e) {
+            e.preventDefault(); // Evitar el scroll de la página principal
+            document.getElementById("scrollInstruccion").style.display = 'none';
+            document.getElementById("scrollJuego").addEventListener('wheel', moverAnimal);
+        }
+
+        function generarComidaCaida() {
+            if(!scrollActivo) return;
+
+            const area = document.getElementById("scrollJuego");
+            const comida = document.createElement("div");
+            comida.className = "scrollComida";
+            
+            // La letra que se atrapará es siempre la comida del animalito
+            comida.textContent = animalSeleccionado.comidaScroll; 
+            comida.dataset.correcta = 'true'; // Todas las que caen son correctas
+            
+            // Posición horizontal aleatoria
+            const areaWidth = area.offsetWidth;
+            const comidaWidth = 30; 
+            let leftPos = Math.floor(Math.random() * (areaWidth - comidaWidth));
+            if (leftPos < 10) leftPos = 10;
+            if (leftPos > areaWidth - 40) leftPos = areaWidth - 40;
+            
+            comida.style.left = leftPos + "px";
+            area.appendChild(comida);
+
+            let posY = -30;
+            const velocidad = 1 + Math.random(); // Velocidad variable
+            
+            // Animación de caída (basada en el ejemplo inicial)
+            comida.intervalo = setInterval(() => {
+                if(!scrollActivo) {
+                    clearInterval(comida.intervalo);
+                    comida.remove();
+                    return;
+                }
+                
+                posY += velocidad;
+                comida.style.top = posY + "px";
+
+                if (posY > area.offsetHeight + 10) {
+                    // Comida que cae sin ser atrapada
+                    if(comida.dataset.correcta === 'true') {
+                        // Opcional: penalización por dejar caer la correcta
+                        // document.getElementById("scrollMensaje").textContent = "¡Se fue volando! 😔";
+                        // document.getElementById("scrollMensaje").style.color = ERROR_COLOR;
+                    }
+                    clearInterval(comida.intervalo);
+                    comida.remove();
+                }
+            }, 30);
+        }
+
+        function moverAnimal(e) {
+            e.preventDefault(); // Evita que la página haga scroll
+            if(!scrollActivo) return;
+
+            const area = document.getElementById("scrollJuego");
+            const animal = document.getElementById("animalScroll");
+            const step = 40; // Cuánto se mueve por "tick" de scroll
+
+            // Usamos deltaY: positivo para abajo (mueve a la derecha), negativo para arriba (mueve a la izquierda)
+            // La idea es que la rueda mueva el animal, no el contenido de la página
+            animalXPos += e.deltaY > 0 ? step : -step; 
+            
+            // Restringir límites
+            const animalWidth = animal.offsetWidth || 50; // Ancho estimado
+            const maxRight = area.offsetWidth - animalWidth;
+            if (animalXPos < 0) animalXPos = 0;
+            if (animalXPos > maxRight) animalXPos = maxRight;
+
+            animal.style.left = animalXPos + "px";
+        }
+        
+        function manejarTeclasScroll(e) {
+            if(!scrollActivo) return;
+            if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+
+            e.preventDefault(); // Evitar el scroll de la página principal
+            const area = document.getElementById("scrollJuego");
+            const animal = document.getElementById("animalScroll");
+            const step = 20;
+
+            if (e.key === "ArrowLeft") animalXPos -= step;
+            if (e.key === "ArrowRight") animalXPos += step;
+
+            // Restringir límites
+            const animalWidth = animal.offsetWidth || 50;
+            const maxRight = area.offsetWidth - animalWidth;
+            if (animalXPos < 0) animalXPos = 0;
+            if (animalXPos > maxRight) animalXPos = maxRight;
+
+            animal.style.left = animalXPos + "px";
+        }
+
+        function chequearColision() {
+            if(!scrollActivo) return;
+
+            const animal = document.getElementById("animalScroll");
+            const comidas = document.querySelectorAll(".scrollComida");
+            const animalRect = animal.getBoundingClientRect();
+            const areaRect = document.getElementById("scrollJuego").getBoundingClientRect();
+            
+            // Coordenadas del animal relativas al área de juego
+            const animalLeft = animal.offsetLeft;
+            const animalBottom = animal.offsetTop + animal.offsetHeight; // Parte superior del animal
+            
+            // Asumiendo que el animal tiene un alto y ancho, usamos solo el centro inferior para la colisión
+            const animalCenterX = animalLeft + (animal.offsetWidth / 2);
+            
+            comidas.forEach(comida => {
+                const comidaLeft = comida.offsetLeft;
+                const comidaTop = comida.offsetTop;
+                const comidaBottom = comidaTop + (comida.offsetHeight || 30); // Alto estimado
+
+                // Condición de colisión (simulación)
+                // 1. ¿La comida está a la altura de ser atrapada? (cerca de la parte inferior del área de juego)
+                if (comidaBottom >= (animal.offsetTop + 10) && comidaBottom <= animalBottom) {
+                    // 2. ¿La comida está alineada horizontalmente con el animal?
+                    const comidaCenterX = comidaLeft + (comida.offsetWidth || 30) / 2;
+                    const distanciaX = Math.abs(animalCenterX - comidaCenterX);
+
+                    if (distanciaX < 40) { // Umbral de colisión (40px es un buen margen)
+                        // ¡Colisión!
+                        clearInterval(comida.intervalo); // Detener la caída
+                        comida.remove(); // Eliminar la comida
+
+                        if (comida.dataset.correcta === 'true') {
+                            scrollPuntaje++;
+                            document.getElementById("scrollPuntaje").textContent = `${animalSeleccionado.item} Atrapados: ${scrollPuntaje} / ${objetivoScroll}`;
+                            document.getElementById("scrollMensaje").textContent = `¡Atrapaste un(a) ${animalSeleccionado.item}! ✅`;
+                            document.getElementById("scrollMensaje").style.color = OK_COLOR;
+                            reproducirSonido('Correcto');
+
+                            // Animación de rebote del animal
+                            animal.style.transform = `translateX(-50%) scale(1.1) translateY(-5px)`;
+                            setTimeout(() => animal.style.transform = `translateX(-50%) scale(1) translateY(0)`, 150);
+
+                            if (scrollPuntaje >= objetivoScroll) {
+                                finalizarNivelScroll();
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function finalizarNivelScroll() {
+            scrollActivo = false;
+            clearInterval(comidaCaidaIntervalo);
+            clearInterval(colisionIntervalo);
+            document.removeEventListener('keydown', manejarTeclasScroll);
+            document.getElementById("scrollJuego").removeEventListener('wheel', moverAnimal);
+            document.getElementById("scrollJuego").removeEventListener('wheel', empezarScroll); 
+            
+            document.getElementById("scrollInstruccionPrincipal").textContent = "¡NIVEL 3 SUPERADO! 🎉 ¡Eres un experto en el ratón!";
+            document.getElementById("scrollMensaje").textContent = `¡Felicidades! Atrapaste ${scrollPuntaje} de ${objetivoScroll} ${animalSeleccionado.item}.`;
+            document.getElementById("scrollMensaje").style.color = OK_COLOR;
+            reproducirSonido('Aplauso');
+            
+            // Opcional: volver al menú principal después de la celebración
+            // setTimeout(volverMenu, 3000); 
+        }
+
+        // Al cargar la página, asegurar que solo el menú es visible
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById("juego").style.display = 'none';
+            document.getElementById("scrollJuegoContenedor").style.display = 'none';
+            document.getElementById("tutorial").style.display = 'none';
+            document.getElementById("menu").style.display = 'block';
+        });
+    </script>
+</body>
+</html>
